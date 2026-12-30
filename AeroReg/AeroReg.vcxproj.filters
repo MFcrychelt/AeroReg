@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Assets">
+      <UniqueIdentifier>{124e7aa6-9f7c-4aff-bbf6-efb84e5a5df0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{2e0c4a71-9b3f-4a55-a6d8-1c7f52e4b100}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\engine">
+      <UniqueIdentifier>{9a1e3c4d-5f08-4b72-a1b4-2e8c61d3f520}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui_winui3">
+      <UniqueIdentifier>{3f7a5c21-6b94-4d08-8e2a-7c1d4b9f6a30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui_winui3\Styles">
+      <UniqueIdentifier>{5c2d8e60-1a47-4f93-b6c5-8d0e3f72a941}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="src\ui_winui3\App.xaml">
+      <Filter>src\ui_winui3</Filter>
+    </ApplicationDefinition>
+    <Page Include="src\ui_winui3\MainWindow.xaml">
+      <Filter>src\ui_winui3</Filter>
+    </Page>
+    <Page Include="src\ui_winui3\Styles\Brushes.xaml">
+      <Filter>src\ui_winui3\Styles</Filter>
+    </Page>
+    <Page Include="src\ui_winui3\Styles\Buttons.xaml">
+      <Filter>src\ui_winui3\Styles</Filter>
+    </Page>
+    <Page Include="src\ui_winui3\Styles\Cards.xaml">
+      <Filter>src\ui_winui3\Styles</Filter>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="src\ui_winui3\MainWindow.idl">
+      <Filter>src\ui_winui3</Filter>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\engine\aeroreg_context.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\catalog.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\engine_utils.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\exporters.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\inspector.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\journal_db.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\profile_exec.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\presets.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\key_session.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\engine\win32_adapters.cpp">
+      <Filter>src\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui_winui3\App.xaml.cpp">
+      <Filter>src\ui_winui3</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui_winui3\MainWindow.xaml.cpp">
+      <Filter>src\ui_winui3</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui_winui3\MainWindow.Catalog.cpp">
+      <Filter>src\ui_winui3</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui_winui3\MainWindow.Notifications.cpp">
+      <Filter>src\ui_winui3</Filter>
+    </ClCompile>
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\engine\aeroreg_context.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\catalog.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\engine_types.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\engine_utils.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\exceptions.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\exporters.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\inspector.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\journal_db.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\profile_exec.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\presets.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\key_session.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\engine\win32_adapters.h">
+      <Filter>src\engine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui_winui3\pch.h">
+      <Filter>src\ui_winui3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui_winui3\App.xaml.h">
+      <Filter>src\ui_winui3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui_winui3\ui_helpers.h">
+      <Filter>src\ui_winui3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui_winui3\MainWindow.xaml.h">
+      <Filter>src\ui_winui3</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\Square44x44Logo.scale-200.png">
+      <Filter>Assets</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <None Include="Assets\catalog.json">
+      <Filter>Assets</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="AeroReg.rc" />
+  </ItemGroup>
+</Project>

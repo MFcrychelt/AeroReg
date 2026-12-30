@@ -1,0 +1,32 @@
+{
+  "name": "Demo Profile",
+  "author": "AeroReg Presentation",
+  "keys": [
+    {
+      "id": "fast_menu_delay",
+      "rules": [
+        {
+          "hive": "HKCU",
+          "keyPath": "Control Panel\\Desktop",
+          "valueName": "MenuShowDelay",
+          "valueType": "REG_SZ",
+          "expectedData": "0",
+          "defaultData": "400"
+        }
+      ]
+    },
+    {
+      "id": "disable_lockscreen_tips",
+      "rules": [
+        {
+          "hive": "HKCU",
+          "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "valueName": "SubscribedContent-338387Enabled",
+          "valueType": "REG_DWORD",
+          "expectedData": "0",
+          "defaultData": "1"
+        }
+      ]
+    }
+  ]
+}

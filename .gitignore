@@ -1,0 +1,45 @@
+# Visual Studio / MSBuild
+.vs/
+x64/
+ARM64/
+Win32/
+[Aa]ero[Rr]eg/obj/
+[Aa]ero[Rr]eg/bin/
+[Aa]ero[Rr]eg/Generated Files/
+[Aa]ero[Rr]eg/BundleArtifacts/
+*.user
+*.vcxproj.user
+*.log
+*.tlog
+*.obj
+*.pdb
+*.ilk
+*.iobj
+*.ipdb
+*.exp
+*.cache
+*.suo
+AppPackages/
+BundleArtifacts/
+
+# NuGet packages (restored by Visual Studio / NuGet)
+packages/
+
+# Distribution and build intermediates
+dist/
+portable/
+obj_portable/
+
+# Certificates and keys created locally
+*.pfx
+*.snk
+tools/*.cer
+screenshots/
+
+# Local/archive files not part of the repository
+AeroReg.zip
+AeroReg_MSIX_source.zip
+cli_demo.zip
+*.docx
+*.pdf
+прошлые курсовые/

@@ -1,0 +1,749 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Window
+    x:Class="AeroReg.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="rootGrid"
+          Background="Transparent"
+          Padding="16"
+          RowSpacing="8"
+          MinWidth="1180"
+          MinHeight="720"
+          AllowDrop="True"
+          DragOver="OnWindowDragOver"
+          Drop="OnWindowDrop">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Rectangle x:Name="acrylicBackdropRect"
+                   Grid.Row="0" Grid.RowSpan="5"
+                   Margin="-16"
+                   Fill="{ThemeResource CustomAcrylicInAppLuminosity}"
+                   Visibility="Collapsed" />
+
+        <!-- Верхняя панель: меню, навигация и центр уведомлений -->
+        <Grid Grid.Row="0" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" x:Name="appIconHost" Width="36" Height="36" VerticalAlignment="Center">
+                <Image x:Name="appIconImage"
+                       Width="28" Height="28"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+                <InfoBadge x:Name="badgeRebootNeeded"
+                           Visibility="Collapsed"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Top"
+                           Margin="0,-2,-2,0"
+                           Background="{ThemeResource AeroWarnBrush}"
+                           Foreground="White">
+                    <InfoBadge.IconSource>
+                        <FontIconSource Glyph="&#xE72C;" />
+                    </InfoBadge.IconSource>
+                </InfoBadge>
+            </Grid>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <MenuBar VerticalAlignment="Center">
+                <MenuBarItem Title="Файл">
+                    <MenuFlyoutItem Text="Открыть профиль (.pbook)" Click="OnLoadProfileFile">
+                        <MenuFlyoutItem.Icon>
+                            <FontIcon Glyph="&#xE8E5;" />
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutItem Text="Сохранить профиль (.pbook)" Click="OnSaveProfileFile">
+                        <MenuFlyoutItem.Icon>
+                            <FontIcon Glyph="&#xE74E;" />
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Экспорт .reg для отката" Click="OnExportRollbackReg">
+                        <MenuFlyoutItem.Icon>
+                            <FontIcon Glyph="&#xE7A7;" />
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutItem Text="Экспорт HTML-отчёта" Click="OnExportHtmlAudit">
+                        <MenuFlyoutItem.Icon>
+                            <FontIcon Glyph="&#xE8A5;" />
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutItem Text="Проверить сторонний .reg" Click="OnAnalyzeExternalRegFile">
+                        <MenuFlyoutItem.Icon>
+                            <FontIcon Glyph="&#xE9D5;" />
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                </MenuBarItem>
+
+                <MenuBarItem Title="Тема">
+                    <ToggleMenuFlyoutItem x:Name="miThemeDark"
+                                          Text="Тёмная"
+                                          IsChecked="True"
+                                          Click="OnThemeDarkClick" />
+                    <ToggleMenuFlyoutItem x:Name="miThemeLight"
+                                          Text="Светлая"
+                                          IsChecked="False"
+                                          Click="OnThemeLightClick" />
+                </MenuBarItem>
+            </MenuBar>
+
+            <Button Content="О программе"
+                    Margin="2,0,0,0"
+                    Padding="10,4"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    FontSize="14"
+                    Foreground="{ThemeResource AeroTextBrush}"
+                    VerticalAlignment="Center"
+                    Click="OnShowAboutDialog"
+                    ToolTipService.ToolTip="Сведения о программе AeroReg" />
+            </StackPanel>
+
+            <Button x:Name="btnNotifications"
+                    Grid.Column="2"
+                    Style="{StaticResource IconButtonStyle}"
+                    Padding="7,5"
+                    VerticalAlignment="Center"
+                    Click="OnToggleNotificationCenter"
+                    ToolTipService.ToolTip="Центр уведомлений">
+                <FontIcon Glyph="&#xE700;" Foreground="{ThemeResource AeroTextBrush}" />
+            </Button>
+        </Grid>
+
+        <!-- Панель дашборда: защищённость и оптимизация -->
+        <Grid Grid.Row="1" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.35*" />
+                <ColumnDefinition Width="1.0*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" x:Name="cardScoreBorder" Style="{StaticResource CardStyle}" Padding="16,12">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" Width="74" Height="74" VerticalAlignment="Center">
+                        <ProgressRing x:Name="ringScore"
+                                      Minimum="0" Maximum="100" Value="0"
+                                      IsIndeterminate="False"
+                                      Width="74" Height="74"
+                                      Foreground="{ThemeResource AeroGreenBrush}"
+                                      Background="{ThemeResource AeroHeaderBrush}" />
+                        <TextBlock x:Name="txtScoreNum" Text="0"
+                                   FontSize="22" FontWeight="Bold"
+                                   Foreground="{ThemeResource AeroTextBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Spacing="7" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Style="{StaticResource CardTitleStyle}"
+                                       Text="ЗАЩИЩЁННОСТЬ"
+                                       FontSize="13"
+                                       VerticalAlignment="Center" />
+                            <Border x:Name="badgeScoreLevel"
+                                    Background="{ThemeResource AeroHeaderBrush}"
+                                    BorderBrush="{ThemeResource AeroBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,2">
+                                <TextBlock x:Name="txtScoreLevel" Text="-"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{ThemeResource AeroMutedBrush}" />
+                            </Border>
+                            <Border x:Name="badgeScoreGain"
+                                    Background="{ThemeResource AeroAccentBlueBrush}"
+                                    CornerRadius="6"
+                                    Padding="8,2"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="txtScoreGain" Text="+0"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{ThemeResource AeroAccentInkBrush}" />
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock x:Name="txtSecSub" Text="0 из 56 настроено, для отката: 0"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AeroTextBrush}" />
+
+                        <Grid ColumnSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" x:Name="pillUac"
+                                    Background="{ThemeResource AeroChipBrush}"
+                                    BorderBrush="{ThemeResource AeroBorderBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="7,4">
+                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse x:Name="dotUac" Width="7" Height="7" Fill="{ThemeResource AeroMutedBrush}" />
+                                    <TextBlock Text="UAC" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource AeroTextBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" x:Name="pillSmartScreen"
+                                    Background="{ThemeResource AeroChipBrush}"
+                                    BorderBrush="{ThemeResource AeroBorderBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="7,4">
+                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse x:Name="dotSmartScreen" Width="7" Height="7" Fill="{ThemeResource AeroMutedBrush}" />
+                                    <TextBlock Text="SmartScreen" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource AeroTextBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" x:Name="pillDefender"
+                                    Background="{ThemeResource AeroChipBrush}"
+                                    BorderBrush="{ThemeResource AeroBorderBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="7,4">
+                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse x:Name="dotDefender" Width="7" Height="7" Fill="{ThemeResource AeroMutedBrush}" />
+                                    <TextBlock Text="Defender" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource AeroTextBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="3" x:Name="pillFirewall"
+                                    Background="{ThemeResource AeroChipBrush}"
+                                    BorderBrush="{ThemeResource AeroBorderBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="7,4">
+                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse x:Name="dotFirewall" Width="7" Height="7" Fill="{ThemeResource AeroMutedBrush}" />
+                                    <TextBlock Text="Firewall" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource AeroTextBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" x:Name="cardOptBorder" Style="{StaticResource CardStyle}" Padding="16,12">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" Width="74" Height="74" VerticalAlignment="Center">
+                        <ProgressRing x:Name="ringOptScore"
+                                      Minimum="0" Maximum="100" Value="0"
+                                      IsIndeterminate="False"
+                                      Width="74" Height="74"
+                                      Foreground="{ThemeResource AeroAccentBlueBrush}"
+                                      Background="{ThemeResource AeroHeaderBrush}" />
+                        <TextBlock x:Name="txtOptScoreNum" Text="0%"
+                                   FontSize="19" FontWeight="Bold"
+                                   Foreground="{ThemeResource AeroTextBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Style="{StaticResource CardTitleStyle}"
+                                       Text="ОПТИМИЗАЦИЯ"
+                                       FontSize="13"
+                                       VerticalAlignment="Center" />
+                            <Border x:Name="badgeOptLevel"
+                                    Background="{ThemeResource AeroHeaderBrush}"
+                                    BorderBrush="{ThemeResource AeroBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,2">
+                                <TextBlock x:Name="txtOptLevel" Text="-"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{ThemeResource AeroMutedBrush}" />
+                            </Border>
+                            <Border x:Name="badgeOptGain"
+                                    Background="{ThemeResource AeroAccentBlueBrush}"
+                                    CornerRadius="6"
+                                    Padding="8,2"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="txtOptGain" Text="+0%"
+                                           FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{ThemeResource AeroAccentInkBrush}" />
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock x:Name="txtOptSub" Text="0 из 37 настроено"
+                                   FontSize="18" FontWeight="Bold"
+                                   Foreground="{ThemeResource AeroTextBrush}" />
+                        <TextBlock x:Name="txtQueueSub" Text="В очереди: 0; Требует перезагрузки: 0"
+                                   FontSize="13" Foreground="{ThemeResource AeroMutedBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+                    </Grid>
+
+        <!-- Панель поиска, фильтров и профилей -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+            <StackPanel Spacing="8">
+
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <SymbolIcon Grid.Column="0" Symbol="Zoom"
+                                Foreground="{ThemeResource AeroMutedBrush}"
+                                VerticalAlignment="Center" />
+
+                    <TextBox Grid.Column="1" x:Name="boxSearch"
+                             PlaceholderText="Поиск: название или ключ реестра"
+                             TextChanged="OnSearchTextChanged" />
+
+                    <!-- Начальный выбор («Все параметры») ставит конструктор окна: в разметке SelectedIndex теряется до добавления пунктов -->
+                    <ComboBox Grid.Column="2" x:Name="comboFilter" Width="190"
+                              SelectionChanged="OnFilterSelectionChanged">
+                        <ComboBoxItem Content="Все параметры" />
+                        <ComboBoxItem Content="Не по рекомендации" />
+                        <ComboBoxItem Content="Как рекомендовано" />
+                        <ComboBoxItem Content="Изменены вручную" />
+                        <ComboBoxItem Content="Только важные" />
+                    </ComboBox>
+
+                    <Button Grid.Column="3"
+                            Style="{StaticResource IconButtonStyle}"
+                            Click="OnSearchClearClick"
+                            ToolTipService.ToolTip="Очистить строку поиска">
+                        <SymbolIcon Symbol="Clear" Foreground="{ThemeResource AeroTextBrush}" />
+                    </Button>
+
+                    <Button Grid.Column="4"
+                            Style="{StaticResource OutlineButtonStyle}"
+                            VerticalAlignment="Center"
+                            Click="OnCancelAllSelections"
+                            Content="Сбросить выбор"
+                            ToolTipService.ToolTip="Убрать всё из применения. Система не изменяется." />
+                </Grid>
+
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Background="{ThemeResource AeroHeaderBrush}"
+                            BorderBrush="{ThemeResource AeroBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="3">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button x:Name="btnPresetSec" Style="{StaticResource SegmentButtonStyle}"
+                                    Content="Безопасность" Click="OnPresetSecurity" />
+                            <Button x:Name="btnPresetPerf" Style="{StaticResource SegmentButtonStyle}"
+                                    Content="Производительность" Click="OnPresetPerformance" />
+                            <Button x:Name="btnPresetPriv" Style="{StaticResource SegmentButtonStyle}"
+                                    Content="Приватность" Click="OnPresetPrivacy" />
+                        </StackPanel>
+                    </Border>
+
+                    <CheckBox Grid.Column="2" x:Name="chkPreserveCustom"
+                              Content="Защитить мои настройки"
+                              IsChecked="True"
+                              VerticalAlignment="Center"
+                              ToolTipService.ToolTip="Пропускать параметры, которые вы меняли сами." />
+
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Рабочая область: категории слева и вкладки справа -->
+        <Grid Grid.Row="3" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Style="{StaticResource CardStyle}"
+                    Padding="8">
+                <ListView x:Name="listCategories"
+                          SelectionMode="Single"
+                          SelectionChanged="OnCategorySelectionChanged" />
+            </Border>
+
+            <Grid Grid.Column="1" RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="btnTabCatalog" Style="{StaticResource TabButtonStyle}"
+                            Content="Параметры" Click="OnTabCatalogClick" />
+                    <Button x:Name="btnTabJournal" Style="{StaticResource TabButtonStyle}"
+                            Content="Журнал" Click="OnTabJournalClick" />
+                    <Button x:Name="btnTabGenerator" Style="{StaticResource TabButtonStyle}"
+                            Content="Экспорт .reg" Click="OnTabGeneratorClick" />
+                </StackPanel>
+
+                <Grid Grid.Row="1">
+
+                    <Grid x:Name="viewCatalogPane" RowSpacing="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0"
+                                Background="{ThemeResource AeroHeaderBrush}"
+                                BorderBrush="{ThemeResource AeroBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16,9">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="290" />
+                                    <ColumnDefinition Width="148" />
+                                    <ColumnDefinition Width="88" />
+                                    <ColumnDefinition Width="34" />
+                                    <ColumnDefinition Width="38" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Параметр"
+                                           Margin="0,0,12,0" FontSize="12.5"
+                                           FontWeight="SemiBold" Foreground="{ThemeResource AeroMutedBrush}" />
+                                <TextBlock Grid.Column="1" Text="Значение"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold" Foreground="{ThemeResource AeroMutedBrush}" />
+                                <TextBlock Grid.Column="2" Text="Статус"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold" Foreground="{ThemeResource AeroMutedBrush}" />
+                                <TextBlock Grid.Column="3" Text="Приоритет"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold" Foreground="{ThemeResource AeroMutedBrush}"
+                                           TextAlignment="Center" />
+                                <TextBlock Grid.Column="4" Grid.ColumnSpan="2" Text="Действие"
+                                           FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{ThemeResource AeroMutedBrush}"
+                                           TextAlignment="Center"
+                                           ToolTipService.ToolTip="Справка Microsoft и быстрый откат параметра" />
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="1"
+                                Background="{ThemeResource AeroBgMainBrush}"
+                                BorderBrush="{ThemeResource AeroBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+                            <ListView x:Name="listKeys"
+                                      SelectionMode="Single"
+                                      SelectionChanged="OnKeySelectionChanged" />
+                        </Border>
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                            <Button Style="{StaticResource OutlineButtonStyle}"
+                                    Content="Выбрать все"
+                                    Click="OnSelectAllVisible"
+                                    ToolTipService.ToolTip="Поставить в очередь рекомендованные значения для всех ещё не настроенных параметров в текущей категории (с учётом поиска и фильтра). Уже соответствующие параметры не добавляются." />
+                            <Button Style="{StaticResource OutlineButtonStyle}"
+                                    Content="Снять все"
+                                    Click="OnDeselectAllVisible"
+                                    ToolTipService.ToolTip="Снять из очереди применения все параметры текущей категории (с учётом поиска и фильтра). Выбор в других категориях сохраняется; для полной очистки используйте «Сбросить выбор»." />
+                            <Button Style="{StaticResource OutlineButtonStyle}"
+                                    Content="Открыть профиль"
+                                    Click="OnLoadProfileFile"
+                                    ToolTipService.ToolTip="Открыть файл профиля (.pbook или .txt)." />
+                            <Button Style="{StaticResource OutlineButtonStyle}"
+                                    Content="Сохранить профиль"
+                                    Click="OnSaveProfileFile" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid x:Name="viewJournalPane" Visibility="Collapsed" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0"
+                                Background="{ThemeResource AeroBgMainBrush}"
+                                BorderBrush="{ThemeResource AeroBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+                            <ListView x:Name="listJournal" />
+                        </Border>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                            <Button Style="{StaticResource DangerButtonStyle}"
+                                    Content="Очистить журнал"
+                                    Click="OnClearJournalHistory" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid x:Name="viewGeneratorPane" Visibility="Collapsed" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBox Grid.Row="0" x:Name="boxGeneratorCode"
+                                 AcceptsReturn="True"
+                                 IsReadOnly="True"
+                                 FontFamily="Consolas"
+                                 FontSize="12.5"
+                                 CornerRadius="10"
+                                 Padding="14,12"
+                                 Background="{ThemeResource AeroHeaderBrush}"
+                                 BorderBrush="{ThemeResource AeroBorderBrush}" />
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                            <Button Style="{StaticResource AccentButtonStyle}"
+                                    Content="Копировать"
+                                    Click="OnCopyRegToClipboard"
+                                    ToolTipService.ToolTip="Скопировать файл .reg в буфер обмена." />
+                            <Button Style="{StaticResource OutlineButtonStyle}"
+                                    Content="Сохранить .reg"
+                                    Click="OnSaveRegToFile"
+                                    ToolTipService.ToolTip="Сохранить файл .reg для выбранных параметров." />
+                            <Button Style="{StaticResource OutlineButtonStyle}"
+                                    Content="Проверить .reg"
+                                    Click="OnAnalyzeExternalRegFile"
+                                    ToolTipService.ToolTip="Проверить чужой файл .reg на опасные ветки." />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <Grid Grid.Row="2" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="340" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,10">
+                        <StackPanel Spacing="5" VerticalAlignment="Center">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" x:Name="txtInspectTitle"
+                                           Text="Параметр не выбран"
+                                           FontSize="14" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           Foreground="{ThemeResource AeroTextBrush}" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource IconButtonStyle}"
+                                            Padding="7,5"
+                                            Click="OnInspectRevertSingle"
+                                            ToolTipService.ToolTip="Вернуть исходное значение">
+                                        <SymbolIcon Symbol="Undo" Foreground="{ThemeResource AeroTextBrush}" />
+                                    </Button>
+                                    <Button Style="{StaticResource IconButtonStyle}"
+                                            Padding="7,5"
+                                            Click="OnOpenSelectedInRegedit"
+                                            ToolTipService.ToolTip="Открыть в редакторе реестра">
+                                        <SymbolIcon Symbol="OpenFile" Foreground="{ThemeResource AeroTextBrush}" />
+                                    </Button>
+                                    <Button x:Name="btnShowRegModal"
+                                            Style="{StaticResource IconButtonStyle}"
+                                            Padding="7,5"
+                                            Click="OnShowRegModal"
+                                            ToolTipService.ToolTip="Показать код .reg">
+                                        <SymbolIcon Symbol="Page" Foreground="{ThemeResource AeroTextBrush}" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock x:Name="txtInspectDesc"
+                                       Text="Выберите строку списка."
+                                       FontSize="12.5"
+                                       MaxLines="1"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource AeroMutedBrush}" />
+
+                            <TextBlock x:Name="txtInspectValues"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource AeroTextBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="12,10">
+                        <StackPanel Spacing="8" VerticalAlignment="Center">
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0"
+                                        Style="{StaticResource OutlineButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        Padding="8,7"
+                                        Content="Проверить"
+                                        Click="OnRunFullAudit"
+                                        ToolTipService.ToolTip="Проверить состояние всех параметров системы" />
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource OutlineButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        Padding="8,7"
+                                        Content="Отчёт"
+                                        Click="OnExportHtmlAudit"
+                                        ToolTipService.ToolTip="Сохранить отчёт о состоянии системы в HTML" />
+                                <SplitButton Grid.Column="2"
+                                             Content="Откат"
+                                             HorizontalAlignment="Stretch"
+                                             Background="{ThemeResource AeroBgMainBrush}"
+                                             Foreground="{ThemeResource AeroDangerInkBrush}"
+                                             BorderBrush="{ThemeResource AeroDangerLineBrush}"
+                                             BorderThickness="1"
+                                             Padding="8,6"
+                                             FontWeight="SemiBold"
+                                             FontSize="13"
+                                             Click="OnRollbackSplitClick">
+                                    <SplitButton.Flyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem x:Name="miRollbackSel"
+                                                            Text="Откатить применённое сейчас (0)"
+                                                            Click="OnRollbackSessionClick" />
+                                            <MenuFlyoutItem Text="Откатить всё"
+                                                            Click="OnRollbackAllKeys" />
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem Text="Экспортировать .reg для отката"
+                                                            Click="OnExportRollbackReg" />
+                                        </MenuFlyout>
+                                    </SplitButton.Flyout>
+                                </SplitButton>
+                            </Grid>
+
+                            <Button x:Name="btnApplyMain"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Content="Применить (0)"
+                                    Click="OnApplyCheckedKeys" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Нижняя строка состояния -->
+        <TextBlock Grid.Row="4" x:Name="txtStatusBar"
+                   Text=""
+                   FontSize="12"
+                   Foreground="{ThemeResource AeroMutedBrush}" />
+
+        <Border x:Name="notificationsDismiss"
+                Grid.Row="0" Grid.RowSpan="5"
+                Background="Transparent"
+                Visibility="Collapsed"
+                Canvas.ZIndex="997"
+                Tapped="OnDismissNotificationCenter" />
+
+        <Border x:Name="notificationPanel"
+                Grid.Row="0" Grid.RowSpan="5"
+                Width="320"
+                MaxHeight="620"
+                Margin="0,52,10,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Background="{ThemeResource AeroSurfaceBrush}"
+                BorderBrush="{ThemeResource AeroBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="12"
+                Visibility="Collapsed"
+                Canvas.ZIndex="998">
+            <Grid RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="Уведомления"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource AeroTextBrush}"
+                               VerticalAlignment="Center" />
+
+                    <Border Grid.Column="1"
+                            x:Name="badgeNotifications"
+                            Background="{ThemeResource AeroChipBrush}"
+                            BorderBrush="{ThemeResource AeroBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="7,2"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed">
+                        <TextBlock x:Name="txtNotificationsCount"
+                                   Text="0"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AeroMutedBrush}" />
+                    </Border>
+
+                    <Button Grid.Column="2"
+                            Style="{StaticResource IconButtonStyle}"
+                            Padding="7,5"
+                            Click="OnClearNotifications"
+                            ToolTipService.ToolTip="Очистить центр уведомлений">
+                        <SymbolIcon Symbol="Delete" Foreground="{ThemeResource AeroTextBrush}" />
+                    </Button>
+
+                    <Button Grid.Column="3"
+                            Style="{StaticResource IconButtonStyle}"
+                            Padding="7,5"
+                            Click="OnToggleNotificationCenter"
+                            ToolTipService.ToolTip="Свернуть центр уведомлений">
+                        <SymbolIcon Symbol="Cancel" Foreground="{ThemeResource AeroTextBrush}" />
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <ScrollViewer MaxHeight="540"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="notificationList" Spacing="8" />
+                    </ScrollViewer>
+
+                    <TextBlock x:Name="txtNoNotifications"
+                               Text="Новых уведомлений нет"
+                               FontSize="12.5"
+                               Foreground="{ThemeResource AeroMutedBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="0,40,0,0"
+                               Visibility="Collapsed" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="0" Grid.RowSpan="5"
+                    x:Name="toastHost"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Width="360"
+                    Spacing="8"
+                    Margin="0,8,8,0"
+                    Canvas.ZIndex="999" />
+    </Grid>
+</Window>

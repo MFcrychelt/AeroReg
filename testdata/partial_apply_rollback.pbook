@@ -1,0 +1,70 @@
+{
+  "name": "Базовая защита Windows",
+  "author": "AeroReg",
+  "keys": [
+    {
+      "id": "disable_transparency",
+      "name": "Отключить размытие и прозрачность окон",
+      "rules": [
+        {
+          "hive": "HKCU",
+          "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "valueName": "EnableTransparency",
+          "valueType": "REG_DWORD",
+          "expectedData": "0",
+          "defaultData": "1"
+        }
+      ]
+    },
+    {
+      "id": "disable_smb1",
+      "name": "Отключить уязвимый протокол SMBv1",
+      "rules": [
+        {
+          "hive": "HKLM",
+          "keyPath": "SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+          "valueName": "SMB1",
+          "valueType": "REG_DWORD",
+          "expectedData": "0",
+          "defaultData": "1"
+        }
+      ]
+    },
+    {
+      "id": "enable_sehop",
+      "name": "Включить защиту цепочек обработчиков исключений (SEHOP)",
+      "rules": [
+        {
+          "hive": "HKLM",
+          "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+          "valueName": "DisableExceptionChainValidation",
+          "valueType": "REG_DWORD",
+          "expectedData": "0",
+          "defaultData": "1"
+        }
+      ]
+    },
+    {
+      "id": "disable_wdigest",
+      "name": "Запретить хранение паролей в открытом виде в WDigest",
+      "rules": [
+        {
+          "hive": "HKLM",
+          "keyPath": "SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest",
+          "valueName": "UseLogonCredential",
+          "valueType": "REG_DWORD",
+          "expectedData": "0",
+          "defaultData": "1"
+        },
+        {
+          "hive": "HKLM",
+          "keyPath": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "valueName": "Userinit",
+          "valueType": "REG_SZ",
+          "expectedData": "C:\\Windows\\system32\\userinit.exe,",
+          "defaultData": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2048 @@
+{
+  "categories": [
+    {
+      "id": "sec_accounts",
+      "name": "1. Учётные записи и аутентификация (8)",
+      "isSecurityBlock": true,
+      "keys": [
+        {
+          "id": "uac_always_prompt",
+          "name": "UAC: всегда запрашивать подтверждение",
+          "description": "Требует подтверждения при любом повышении прав администратора (защита от тихой элевации)",
+          "docsUrl": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/341747f5-6b5d-4d30-85fc-fa1cc04038d4",
+          "categoryId": "sec_accounts",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+              "valueName": "ConsentPromptBehaviorAdmin",
+              "valueType": "REG_DWORD",
+              "expectedData": "2",
+              "defaultData": "5",
+              "choices": [{"value": "0", "label": "Не запрашивать подтверждение"}, {"value": "1", "label": "Уведомлять администратора на защищённом рабочем столе"}, {"value": "2", "label": "Всегда спрашивать подтверждение"}, {"value": "3", "label": "Запрашивать учётные данные администратора"}, {"value": "5", "label": "Уведомлять по умолчанию"}]
+            }
+          ]
+        },
+        {
+          "id": "uac_secure_desktop",
+          "name": "UAC: изолированный рабочий стол (Secure Desktop)",
+          "description": "Выводит окно запроса UAC на защищенном экране, недоступном для перехвата сторонними окнами",
+          "docsUrl": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/9ad50fd3-4d8d-4870-9f5b-978ce292b9d8",
+          "categoryId": "sec_accounts",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+              "valueName": "PromptOnSecureDesktop",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ntlm_v2_only",
+          "name": "Запретить устаревший протокол NTLMv1 (только NTLMv2)",
+          "description": "Блокирует слабые алгоритмы LM и NTLMv1, уязвимые к перехвату сетевых хэшей",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/network-security-lan-manager-authentication-level",
+          "categoryId": "sec_accounts",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Lsa",
+              "valueName": "LmCompatibilityLevel",
+              "valueType": "REG_DWORD",
+              "expectedData": "5",
+              "defaultData": "3",
+              "choices": [{"value": "0", "label": "Ответы LM и NTLMv1 без сохранения хэша"}, {"value": "1", "label": "Ответы LM и NTLMv1 с сохранением хэша"}, {"value": "2", "label": "Ответы только LM"}, {"value": "3", "label": "Уровень по умолчанию (NTLMv1)"}, {"value": "4", "label": "Ответы NTLMv2, отказ от LM"}, {"value": "5", "label": "Только NTLMv2, отказ от LM и NTLMv1"}]
+            }
+          ]
+        },
+        {
+          "id": "lsa_run_as_ppl",
+          "name": "Защита процесса LSA",
+          "description": "Защищает память lsass.exe от дампов учетных данных утилитами класса Mimikatz",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection",
+          "categoryId": "sec_accounts",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Lsa",
+              "valueName": "RunAsPPL",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_wdigest",
+          "name": "Запретить хранение паролей в открытом виде в WDigest",
+          "description": "Отключает кэширование открытых паролей в памяти модуля WDigest (UseLogonCredential = 0)",
+          "docsUrl": "https://learn.microsoft.com/en-us/archive/blogs/kfalde/kb2871997-and-wdigest-part-1",
+          "categoryId": "sec_accounts",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest",
+              "valueName": "UseLogonCredential",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "restrict_anonymous_enum",
+          "name": "Запретить анонимное перечисление учётных записей и шар",
+          "description": "Блокирует неаутентифицированный опрос списка пользователей SAM и общих ресурсов по сети (CIS / Microsoft Learn)",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj852184(v=ws.11)",
+          "categoryId": "sec_accounts",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Lsa",
+              "valueName": "RestrictAnonymous",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "restrict_anonymous_sam",
+          "name": "Запретить анонимное перечисление базы SAM",
+          "description": "Не позволяет анонимным сессиям получать список локальных учётных записей через RPC/SAM (CIS / Microsoft Learn)",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj852230(v=ws.11)",
+          "categoryId": "sec_accounts",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Lsa",
+              "valueName": "RestrictAnonymousSAM",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_auto_restart_signon",
+          "name": "Отключить автовход последнего пользователя после перезагрузки (ARSO)",
+          "description": "Запрещает Winlogon автоматически входить в сессию и блокировать экран после перезагрузки от обновлений",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/winlogon-automatic-restart-sign-on-arso",
+          "categoryId": "sec_accounts",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+              "valueName": "DisableAutomaticRestartSignOn",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_defender",
+      "name": "2. Защита от вредоносного ПО (7)",
+      "isSecurityBlock": true,
+      "keys": [
+        {
+          "id": "enable_smartscreen",
+          "name": "Включить фильтр репутации файлов Windows SmartScreen",
+          "description": "Проверяет скачанные из сети установщики и исполняемые файлы перед запуском",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsexplorer",
+          "categoryId": "sec_defender",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+              "valueName": "EnableSmartScreen",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "defender_pua_protection",
+          "name": "Блокировка потенциально нежелательного ПО (PUA)",
+          "description": "Включает автоматическую блокировку рекламных модулей, скрытых майнеров и бандлов",
+          "docsUrl": "https://learn.microsoft.com/en-us/defender-endpoint/detect-block-potentially-unwanted-apps-microsoft-defender-antivirus",
+          "categoryId": "sec_defender",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+              "valueName": "PUAProtection",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "defender_real_time",
+          "name": "Принудительно удерживать защиту в реальном времени",
+          "description": "Запрещает вредоносным скриптам отключать мониторинг файловой системы Защитника",
+          "docsUrl": "https://learn.microsoft.com/en-us/defender-endpoint/configure-real-time-protection-microsoft-defender-antivirus",
+          "categoryId": "sec_defender",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+              "valueName": "DisableRealtimeMonitoring",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "defender_behavior_monitor",
+          "name": "Поведенческий мониторинг подозрительных процессов",
+          "description": "Анализирует последовательности вызовов API для перехвата шифровальщиков на лету",
+          "docsUrl": "https://learn.microsoft.com/en-us/defender-endpoint/configure-real-time-protection-microsoft-defender-antivirus",
+          "categoryId": "sec_defender",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+              "valueName": "DisableBehaviorMonitoring",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "defender_script_scan",
+          "name": "Сканирование запускаемых сценариев PowerShell и JScript (AMSI)",
+          "description": "Включает проверку обфусцированных скриптов через интерфейс AMSI перед исполнением",
+          "docsUrl": "https://learn.microsoft.com/en-us/powershell/module/defender/set-mppreference?view=windowsserver2022-ps",
+          "categoryId": "sec_defender",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+              "valueName": "DisableScriptScanning",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "defender_network_protection",
+          "name": "Включить сетевую защиту Defender Exploit Guard (Network Protection)",
+          "description": "Блокирует исходящие соединения с фишинговыми доменами, C2-серверами и вредоносными IP-адресами",
+          "docsUrl": "https://learn.microsoft.com/en-us/defender-endpoint/network-protection",
+          "categoryId": "sec_defender",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Network Protection",
+              "valueName": "EnableNetworkProtection",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": [{"value": "0", "label": "Выключена"}, {"value": "1", "label": "Включена (блокировка)"}, {"value": "2", "label": "Режим аудита"}]
+            }
+          ]
+        },
+        {
+          "id": "defender_cloud_protection",
+          "name": "Включить облачную защиту Microsoft Defender",
+          "description": "Активирует расширенную облачную проверку новых и неизвестных угроз в реальном времени",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-defender",
+          "categoryId": "sec_defender",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+              "valueName": "SpynetReporting",
+              "valueType": "REG_DWORD",
+              "expectedData": "2",
+              "defaultData": "0",
+              "choices": [{"value": "0", "label": "Отключена"}, {"value": "1", "label": "Базовый уровень"}, {"value": "2", "label": "Расширенный уровень"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_network",
+      "name": "3. Сеть и удалённый доступ (7)",
+      "isSecurityBlock": true,
+      "keys": [
+        {
+          "id": "disable_smb1",
+          "name": "Отключить уязвимый протокол SMBv1",
+          "description": "Полностью блокирует устаревший протокол SMBv1 (защита от эксплойтов класса EternalBlue)",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3",
+          "categoryId": "sec_network",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+              "valueName": "SMB1",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_llmnr",
+          "name": "Отключить широковещательное разрешение имен LLMNR",
+          "description": "Предотвращает перехват и спуфинг сетевых имен внутри локальной подсети",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-dnsclient",
+          "categoryId": "sec_network",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient",
+              "valueName": "EnableMulticast",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "rdp_nla_required",
+          "name": "Требовать сетевую проверку подлинности NLA для RDP",
+          "description": "Защищает удаленный рабочий стол от атак до этапа входа в сеанс Windows",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-terminalservices-rdp-winstationextensions-userauthentication",
+          "categoryId": "sec_network",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp",
+              "valueName": "UserAuthentication",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_remote_assistance",
+          "name": "Запретить входящие подключения Удаленного помощника",
+          "description": "Отключает возможность удаленного управления экраном через функцию Solicited Remote Assistance",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-remoteassistance",
+          "categoryId": "sec_network",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Remote Assistance",
+              "valueName": "fAllowToGetHelp",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "restrict_null_sess_access",
+          "name": "Ограничить анонимный доступ (Null Session) к именованным каналам и шарам",
+          "description": "Запрещает неаутентифицированные подключения к сетевым каналам и общим папкам сервера SMB",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-access-restrict-anonymous-access-to-named-pipes-and-shares",
+          "categoryId": "sec_network",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+              "valueName": "RestrictNullSessAccess",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_lmhosts",
+          "name": "Отключить разрешение имён NetBIOS через файл LMHOSTS",
+          "description": "Закрывает устаревший механизм NetBIOS/LMHOSTS для снижения поверхности сетевых атак",
+          "docsUrl": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcpip-and-nbt-configuration-parameters",
+          "categoryId": "sec_network",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters",
+              "valueName": "EnableLMHOSTS",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "smb_require_signing",
+          "name": "Требовать цифровую подпись клиентского трафика SMB",
+          "description": "Защищает сетевые подключения SMB от атак перехвата и ретрансляции (MITM / SMB Relay)",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/role/file-server/",
+          "categoryId": "sec_network",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters",
+              "valueName": "RequireSecuritySignature",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_privacy",
+      "name": "4. Приватность и телеметрия (8)",
+      "isSecurityBlock": true,
+      "keys": [
+        {
+          "id": "limit_telemetry",
+          "name": "Ограничить сбор диагностической телеметрии ОС",
+          "description": "Устанавливает минимально допустимый уровень отправки диагностических отчетов Microsoft",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+          "categoryId": "sec_privacy",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+              "valueName": "AllowTelemetry",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "3",
+              "choices": [{"value": "0", "label": "Диагностика отключена"}, {"value": "1", "label": "Базовая диагностика"}, {"value": "2", "label": "Расширенная диагностика"}, {"value": "3", "label": "Полная диагностика"}]
+            }
+          ]
+        },
+        {
+          "id": "disable_advertising_id",
+          "name": "Отключить рекламный идентификатор пользователя",
+          "description": "Запрещает отслеживание активности в приложениях для таргетированной рекламы",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "categoryId": "sec_privacy",
+          "isSecurityBlock": true,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+              "valueName": "DisabledByGroupPolicy",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_activity_history",
+          "name": "Отключить отправку истории активности и буфера обмена",
+          "description": "Запрещает синхронизацию истории запускаемых файлов и окон с облачным профилем",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+          "categoryId": "sec_privacy",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+              "valueName": "PublishUserActivities",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_cortana_web_search",
+          "name": "Отключить передачу поисковых запросов из меню Пуск в Bing",
+          "description": "Поиск в меню Пуск работает строго локально по файлам ПК без отправки нажатий клавиш в сеть",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "categoryId": "sec_privacy",
+          "isSecurityBlock": true,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+              "valueName": "DisableWebSearch",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_DiagTrack_autologger",
+          "name": "Остановить сессию фонового трассировщика AutoLogger DiagTrack",
+          "description": "Отключает сборщик телеметрии Connected User Experiences and Telemetry на старте ядра",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/etw/configuring-and-starting-an-autologger-session",
+          "categoryId": "sec_privacy",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\AutoLogger-Diagtrack-Listener",
+              "valueName": "Start",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_windows_recall",
+          "name": "Запретить сохранение снимков экрана для Windows Recall (Windows 11 24H2+)",
+          "description": "Официальная политика WindowsAI, отключающая запись и ИИ-анализ снимков активности экрана",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
+          "categoryId": "sec_privacy",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+              "valueName": "DisableAIDataAnalysis",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_consumer_features",
+          "name": "Отключить потребительские предложения и промо-приложения Microsoft",
+          "description": "Запрещает фоновую установку рекомендованных приложений и рекламного контента через CloudContent",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "categoryId": "sec_privacy",
+          "isSecurityBlock": true,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+              "valueName": "DisableWindowsConsumerFeatures",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_location_service",
+          "name": "Отключить службы геолокации на уровне политики ОС",
+          "description": "Запрещает операционной системе и приложениям доступ к датчикам и службам определения местоположения",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-sensors",
+          "categoryId": "sec_privacy",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
+              "valueName": "DisableLocation",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_autorun",
+      "name": "5. Автозапуск и носители (6)",
+      "isSecurityBlock": true,
+      "keys": [
+        {
+          "id": "disable_usb_autorun",
+          "name": "Запретить автозапуск со всех типов USB и внешних дисков",
+          "description": "Блокирует чтение и выполнение инструкций autorun.inf при подключении носителей",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/shell/autoplay-reg",
+          "categoryId": "sec_autorun",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+              "valueName": "NoDriveTypeAutoRun",
+              "valueType": "REG_DWORD",
+              "expectedData": "0xFF",
+              "defaultData": "0x91",
+              "choices": [{"value": "0x00", "label": "Автозапуск разрешён для всех носителей"}, {"value": "0x91", "label": "Отключить для дисководов и сетевых дисков"}, {"value": "0xFF", "label": "Отключить для всех типов носителей"}]
+            }
+          ]
+        },
+        {
+          "id": "disable_autorun_commands",
+          "name": "Полностью отключить обработчик команд AutoRun",
+          "description": "Гарантирует, что ни один внешний накопитель не запустит исполняемый код при монтировании",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-autoplay",
+          "categoryId": "sec_autorun",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+              "valueName": "NoAutorun",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_autoplay_user",
+          "name": "Отключить всплывающее окно Автовоспроизведения",
+          "description": "Выключает автоматическое открытие медиафайлов и папок при вставке флеш-накопителя",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common",
+          "categoryId": "sec_autorun",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers",
+              "valueName": "DisableAutoplay",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "startup_delay_off",
+          "name": "Отключить искусственную 10-секундную задержку старта приложений",
+          "description": "Убирает программную паузу Проводника при загрузке программ из ветки Run после входа",
+          "docsUrl": "https://learn.microsoft.com/en-us/answers/questions/4059183/startup-apps-artificially-delayed-on-windows-11",
+          "categoryId": "sec_autorun",
+          "isSecurityBlock": true,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+              "valueName": "StartupDelayInMSec",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "10",
+              "choices": [{"value": "0", "label": "Без паузы"}, {"value": "10", "label": "Пауза 10 мс"}, {"value": "150", "label": "Пауза 150 мс"}, {"value": "300", "label": "Пауза 300 мс"}]
+            }
+          ]
+        },
+        {
+          "id": "disallow_run_temp_zone",
+          "name": "Сохранять метку зоны безопасности (Mark-of-the-Web) на вложениях",
+          "description": "Обязывает систему помечать файлы, скачанные из браузера или почты, флагом проверки",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-attachmentmanager",
+          "categoryId": "sec_autorun",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments",
+              "valueName": "SaveZoneInformation",
+              "valueType": "REG_DWORD",
+              "expectedData": "2",
+              "defaultData": "1",
+              "choices": [{"value": "0", "label": "Спрашивать каждый раз"}, {"value": "1", "label": "Не помечать происхождение файлов"}, {"value": "2", "label": "Помечать файлы из интернета и почты как небезопасные"}]
+            }
+          ]
+        },
+        {
+          "id": "kernel_dma_protection_policy",
+          "name": "Блокировать внешние PCIe/Thunderbolt-устройства без поддержки DMA Remapping",
+          "description": "Политика Kernel DMA Protection, защищающая оперативную память от аппаратных DMA-атак",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-dmaguard",
+          "categoryId": "sec_autorun",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\Kernel DMA Protection",
+              "valueName": "DeviceEnumerationPolicy",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": [{"value": "0", "label": "Блокировать все несовместимые устройства"}, {"value": "1", "label": "Только после входа в систему (по умолчанию)"}, {"value": "2", "label": "Разрешить все устройства"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_apps",
+      "name": "6. Политики приложений (6)",
+      "isSecurityBlock": true,
+      "keys": [
+        {
+          "id": "show_file_extensions",
+          "name": "Всегда показывать расширения всех типов файлов (.exe, .scr)",
+          "description": "Защищает от запуска исполняемых вирусов с двойным расширением (например, Otchet.pdf.exe)",
+          "docsUrl": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/a6ca3a17-1971-4b22-bf3b-e1a5d5c50fca",
+          "categoryId": "sec_apps",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+              "valueName": "HideFileExt",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "show_hidden_files",
+          "name": "Показывать скрытые файлы и папки в Проводнике",
+          "description": "Позволяет визуально контролировать скрытые каталоги в профиле пользователя",
+          "docsUrl": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/a6ca3a17-1971-4b22-bf3b-e1a5d5c50fca",
+          "categoryId": "sec_apps",
+          "isSecurityBlock": true,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+              "valueName": "Hidden",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "2",
+              "choices": [{"value": "1", "label": "Показывать скрытые файлы и папки"}, {"value": "2", "label": "Не показывать скрытые файлы и папки"}]
+            }
+          ]
+        },
+        {
+          "id": "powershell_script_block_log",
+          "name": "Включить журналирование блоков кода PowerShell (ScriptBlockLogging)",
+          "description": "Записывает расшифрованный код всех выполняемых команд PowerShell в журнал событий",
+          "docsUrl": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows",
+          "categoryId": "sec_apps",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging",
+              "valueName": "EnableScriptBlockLogging",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "msi_always_elevated_off",
+          "name": "Запретить установку MSI-пакетов с повышенными правами без UAC",
+          "description": "Закрывает известную уязвимость повышения привилегий через AlwaysInstallElevated = 0",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/msi/alwaysinstallelevated",
+          "categoryId": "sec_apps",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\Installer",
+              "valueName": "AlwaysInstallElevated",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_click_to_do",
+          "name": "Отключить ИИ-анализ экрана Click to Do (Windows 11 24H2+)",
+          "description": "Официальная политика WindowsAI, запрещающая фоновое распознавание текста и изображений на экране",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
+          "categoryId": "sec_apps",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+              "valueName": "DisableClickToDo",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_clipboard_history",
+          "name": "Отключить журнал истории буфера обмена (Win+V)",
+          "description": "Предотвращает сохранение скопированных паролей, токенов и конфиденциального текста в журнале буфера",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "categoryId": "sec_apps",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Clipboard",
+              "valueName": "EnableClipboardHistory",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_audit",
+      "name": "7. Аудит и журналы событий (7)",
+      "isSecurityBlock": true,
+      "keys": [
+        {
+          "id": "audit_process_cmdline",
+          "name": "Записывать полную командную строку при создании процессов (Event 4688)",
+          "description": "Критически важный параметр CIS Benchmark для расследования запусков подозрительных утилит",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-auditsettings",
+          "categoryId": "sec_audit",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit",
+              "valueName": "ProcessCreationIncludeCmdLine_Enabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "security_log_size_64mb",
+          "name": "Увеличить максимальный размер журнала Безопасность до 64 МБ",
+          "description": "Предотвращает быстрое затирание старых записей аудита при высокой активности в системе",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/eventlog/eventlog-key",
+          "categoryId": "sec_audit",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\EventLog\\Security",
+              "valueName": "MaxSize",
+              "valueType": "REG_DWORD",
+              "expectedData": "0x04000000",
+              "defaultData": "0x01400000",
+              "choices": [{"value": "0x01400000", "label": "20 МБ"}, {"value": "0x02800000", "label": "40 МБ"}, {"value": "0x04000000", "label": "64 МБ"}, {"value": "0x08000000", "label": "128 МБ"}]
+            }
+          ]
+        },
+        {
+          "id": "system_log_size_32mb",
+          "name": "Увеличить максимальный размер журнала Система до 32 МБ",
+          "description": "Сохраняет длительную историю загрузки драйверов, служб и аппаратных сбоев",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/eventlog/eventlog-key",
+          "categoryId": "sec_audit",
+          "isSecurityBlock": true,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\EventLog\\System",
+              "valueName": "MaxSize",
+              "valueType": "REG_DWORD",
+              "expectedData": "0x02000000",
+              "defaultData": "0x01400000",
+              "choices": [{"value": "0x01400000", "label": "20 МБ"}, {"value": "0x02000000", "label": "32 МБ"}, {"value": "0x04000000", "label": "64 МБ"}]
+            }
+          ]
+        },
+        {
+          "id": "disable_wer_dont_show_ui",
+          "name": "Отключить отправку дампов памяти в службу отчетов об ошибках WER",
+          "description": "Предотвращает отправку содержимого оперативной памяти упавших процессов на внешние серверы",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-errorreporting",
+          "categoryId": "sec_audit",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+              "valueName": "Disabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "restrict_guest_eventlog",
+          "name": "Запретить гостевой доступ к чтению системных журналов событий",
+          "description": "Изолирует журнал Безопасность и Система от чтения непривилегированными сетевыми сессиями",
+          "docsUrl": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/0b9673a7-ce0a-49b4-912b-591efdb37cdf",
+          "categoryId": "sec_audit",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\EventLog\\Security",
+              "valueName": "RestrictGuestAccess",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "powershell_transcription",
+          "name": "Включить транскрипцию всех сеансов PowerShell (EnableTranscripting)",
+          "description": "Сохраняет полный текстовый протокол ввода и вывода команд PowerShell для расследования инцидентов",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-powershellexecutionpolicy",
+          "categoryId": "sec_audit",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription",
+              "valueName": "EnableTranscripting",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_mrt_reporting",
+          "name": "Отключить отправку отчётов об инфицировании из Microsoft MRT",
+          "description": "Запрещает утилите Malicious Software Removal Tool отправлять телеметрию в Microsoft (KB891716)",
+          "docsUrl": "https://support.microsoft.com/en-us/servicing/os/windows/2021/01/deploy-windows-malicious-software-removal-tool-in-an-enterprise-environment-kb891716",
+          "categoryId": "sec_audit",
+          "isSecurityBlock": true,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\MRT",
+              "valueName": "DontReportInfectionInformation",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_integrity",
+      "name": "8. Целостность системы и ядра (7)",
+      "isSecurityBlock": true,
+      "keys": [
+        {
+          "id": "disable_paging_executive",
+          "name": "Удерживать драйверы и код ядра Windows в оперативной памяти",
+          "description": "Запрещает выгрузку модулей ядра в файл подкачки pagefile.sys (ускоряет отклик и защищает память)",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959492(v=technet.10)",
+          "categoryId": "sec_integrity",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+              "valueName": "DisablePagingExecutive",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "enable_sehop",
+          "name": "Включить защиту цепочек обработчиков исключений (SEHOP)",
+          "description": "Предотвращает эксплойты переполнения стека через перезапись указателей SEH",
+          "docsUrl": "https://support.microsoft.com/en-us/topic/8d4595f7-827f-72ee-8c34-fa8e0fe7b915",
+          "categoryId": "sec_integrity",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+              "valueName": "DisableExceptionChainValidation",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "enable_aslr_bottom_up",
+          "name": "Принудительная рандомизация адресного пространства (MoveImages ASLR)",
+          "description": "Обязывает загрузчик Windows перемешивать адреса базовой загрузки системных библиотек DLL",
+          "docsUrl": "https://learn.microsoft.com/en-us/answers/questions/2481302/how-can-i-disable-aslr-in-windows-7",
+          "categoryId": "sec_integrity",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+              "valueName": "MoveImages",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "safe_dll_search_mode",
+          "name": "Безопасный порядок поиска динамических библиотек",
+          "description": "Ищет системные DLL сначала в System32, а не в текущей рабочей папке (защита от DLL Hijacking)",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order",
+          "categoryId": "sec_integrity",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+              "valueName": "SafeDllSearchMode",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "spectre_meltdown_mitigation",
+          "name": "Аппаратно-программная изоляция таблиц страниц ядра (KVA Shadowing)",
+          "description": "Активирует защиту памяти ядра от спекулятивного чтения из пользовательского режима",
+          "docsUrl": "https://support.microsoft.com/en-us/servicing/os/windows/2019/11/kb4073119-windows-client-guidance-for-it-pros-to-protect-against-silicon-based-microarchitectural-an",
+          "categoryId": "sec_integrity",
+          "isSecurityBlock": true,
+          "severity": 1,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+              "valueName": "FeatureSettingsOverrideMask",
+              "valueType": "REG_DWORD",
+              "expectedData": "3",
+              "defaultData": "0",
+              "choices": [{"value": "0", "label": "Митигации включены (заводское)"}, {"value": "3", "label": "Митигации отключены (режим производительности)"}]
+            }
+          ]
+        },
+        {
+          "id": "dcom_require_integrity",
+          "name": "Принудительная проверка целостности активации DCOM (KB5004442)",
+          "description": "Требует уровень аутентификации RPC_C_AUTHN_LEVEL_PKT_INTEGRITY для защиты от CVE-2021-26414",
+          "docsUrl": "https://learn.microsoft.com/en-us/troubleshoot/mem/configmgr/console-management/dcom-hardening-change-effect",
+          "categoryId": "sec_integrity",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Ole\\AppCompat",
+              "valueName": "RequireIntegrityActivationAuthenticationLevel",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "enable_hvci_memory_integrity",
+          "name": "Включить целостность памяти ядра (HVCI / Core Isolation)",
+          "description": "Использует виртуализацию (VBS) для блокировки внедрения неподписанного кода в ядро Windows",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
+          "categoryId": "sec_integrity",
+          "isSecurityBlock": true,
+          "severity": 2,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity",
+              "valueName": "Enabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perf_cpu",
+      "name": "9. CPU и планировщик ядра (7)",
+      "isSecurityBlock": false,
+      "keys": [
+        {
+          "id": "win32_priority_26",
+          "name": "Приоритет активного окна",
+          "description": "Выделяет короткие фиксированные кванты времени с 3-кратным приоритетом для активной задачи",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/cc976120(v=technet.10)",
+          "categoryId": "perf_cpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+              "valueName": "Win32PrioritySeparation",
+              "valueType": "REG_DWORD",
+              "expectedData": "0x2A",
+              "defaultData": "2",
+              "choices": [{"value": "2", "label": "Классическое планирование"}, {"value": "0x16", "label": "Короткие кванты, приоритет 2, длинный график"}, {"value": "0x1A", "label": "Короткие кванты, приоритет 2"}, {"value": "0x1E", "label": "Короткие кванты, приоритет 3, длинный график"}, {"value": "0x26", "label": "Короткие кванты, приоритет 3"}, {"value": "0x2A", "label": "Короткие фиксированные кванты, приоритет 3:1"}]
+            }
+          ]
+        },
+        {
+          "id": "disable_core_parking",
+          "name": "Отключить принудительный троттлинг питания ядер (PowerThrottlingOff)",
+          "description": "Не позволяет фоновому менеджеру питания снижать тактовую частоту рабочих потоков",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-power",
+          "categoryId": "perf_cpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+              "valueName": "PowerThrottlingOff",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "global_timer_resolution",
+          "name": "Глобальная синхронизация высокого разрешения системного таймера",
+          "description": "Применяет повышенную частоту таймера (0.5–1.0 мс) глобально ко всем потокам планировщика",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod",
+          "categoryId": "perf_cpu",
+          "isSecurityBlock": false,
+          "severity": 1,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+              "valueName": "GlobalTimerResolutionRequests",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "distribute_timers",
+          "name": "Распределение прерываний системных таймеров по всем ядрам CPU",
+          "description": "Снимает бутылочное горлышко с нулевого ядра процессора (CPU 0) при обработке таймеров",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/high-resolution-timers",
+          "categoryId": "perf_cpu",
+          "isSecurityBlock": false,
+          "severity": 1,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+              "valueName": "DistributeTimers",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "mmcss_system_responsiveness",
+          "name": "Резервировать только 10% CPU под фоновые задачи мультимедиа (вместо 20%)",
+          "description": "Отдает до 90% процессорного времени интерактивным приложениям",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service",
+          "categoryId": "perf_cpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+              "valueName": "SystemResponsiveness",
+              "valueType": "REG_DWORD",
+              "expectedData": "10",
+              "defaultData": "20",
+              "choices": [{"value": "0", "label": "Отдать всё процессорное время интерактивным задачам"}, {"value": "10", "label": "Зарезервировать 10% для служб"}, {"value": "20", "label": "Зарезервировать 20% для служб"}, {"value": "30", "label": "Зарезервировать 30% для служб"}]
+            }
+          ]
+        },
+        {
+          "id": "disable_fth",
+          "name": "Отключить Fault Tolerant Heap",
+          "description": "Убирает накладные расходы отладочной кучи Windows, снижающей производительность после сбоев приложений",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/win7appqual/fault-tolerant-heap",
+          "categoryId": "perf_cpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\FTH",
+              "valueName": "Enabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "mmcss_games_priority",
+          "name": "Повысить приоритет потоков CPU в профиле игр MMCSS",
+          "description": "Задаёт повышенный относительный приоритет потоков в категории Games планировщика мультимедиа",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service",
+          "categoryId": "perf_cpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+              "valueName": "Priority",
+              "valueType": "REG_DWORD",
+              "expectedData": "8",
+              "defaultData": "2",
+              "choices": [{"value": "2", "label": "По умолчанию (2)"}, {"value": "4", "label": "Средний (4)"}, {"value": "6", "label": "Высокий (6)"}, {"value": "8", "label": "Максимальный (8)"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perf_gpu",
+      "name": "10. GPU и подсистема видео (7)",
+      "isSecurityBlock": false,
+      "keys": [
+        {
+          "id": "hw_gpu_scheduling",
+          "name": "Аппаратное планирование видеопамяти GPU (HAGS)",
+          "description": "Передает управление очередью кадров видеокарте, снижая накладные расходы процессора",
+          "docsUrl": "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/",
+          "categoryId": "perf_gpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+              "valueName": "HwSchMode",
+              "valueType": "REG_DWORD",
+              "expectedData": "2",
+              "defaultData": "1",
+              "choices": [{"value": "1", "label": "Аппаратное планирование выключено"}, {"value": "2", "label": "Аппаратное планирование включено"}]
+            }
+          ]
+        },
+        {
+          "id": "disable_fullscreen_opt",
+          "name": "Отключить фоновую запись Xbox GameDVR",
+          "description": "Освобождает ресурсы кодировщика видеокарты и убирает фоновый перехват кадров",
+          "docsUrl": "https://learn.microsoft.com/en-us/answers/questions/3741077/fullscreen-optimizations-windows-registry",
+          "categoryId": "perf_gpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "System\\GameConfigStore",
+              "valueName": "GameDVR_Enabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "fse_behavior_mode",
+          "name": "Чистый эксклюзивный полноэкранный режим",
+          "description": "Отключает принудительную замену эксклюзивного полноэкранного режима на псевдо-оконный DWM",
+          "docsUrl": "https://learn.microsoft.com/en-us/answers/questions/3741077/fullscreen-optimizations-windows-registry",
+          "categoryId": "perf_gpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "System\\GameConfigStore",
+              "valueName": "GameDVR_FSEBehaviorMode",
+              "valueType": "REG_DWORD",
+              "expectedData": "2",
+              "defaultData": "0",
+              "choices": [{"value": "0", "label": "Оставить поведение по умолчанию"}, {"value": "2", "label": "Не заменять полноэкранное оконным"}]
+            }
+          ]
+        },
+        {
+          "id": "max_frame_latency_1",
+          "name": "Минимальная глубина очереди предрендеринга",
+          "description": "Сокращает задержку между движением мыши и выводом кадра на монитор",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgidevice1-setmaximumframelatency",
+          "categoryId": "perf_gpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+              "valueName": "MaxFrameLatency",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "3",
+              "choices": [{"value": "1", "label": "1 кадр в буфере"}, {"value": "2", "label": "2 кадра в буфере"}, {"value": "3", "label": "3 кадра в буфере"}]
+            }
+          ]
+        },
+        {
+          "id": "gpu_priority_games",
+          "name": "Повышенный приоритет GPU и CPU в профиле игр MMCSS",
+          "description": "Настраивает планировщик Multimedia Class Scheduler на максимальный приоритет рендеринга",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service",
+          "categoryId": "perf_gpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+              "valueName": "GpuPriority",
+              "valueType": "REG_DWORD",
+              "expectedData": "8",
+              "defaultData": "2",
+              "choices": [{"value": "2", "label": "Средний приоритет"}, {"value": "6", "label": "Повышенный приоритет"}, {"value": "8", "label": "Высокий приоритет"}, {"value": "12", "label": "Критический приоритет"}]
+            }
+          ]
+        },
+        {
+          "id": "policy_disable_gamedvr",
+          "name": "Отключить запись и трансляцию игр на уровне политики",
+          "description": "Глобальная политика Windows, полностью отключающая службу фонового захвата видео GameDVR",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-applicationmanagement",
+          "categoryId": "perf_gpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+              "valueName": "AllowGameDVR",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "enable_auto_game_mode",
+          "name": "Включить Игровой режим Windows",
+          "description": "Стабилизирует частоту кадров, подавляет фоновые уведомления Windows Update и оптимизирует планирование ядер",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11",
+          "categoryId": "perf_gpu",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\GameBar",
+              "valueName": "AutoGameModeEnabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perf_network",
+      "name": "11. Сеть (производительность) (7)",
+      "isSecurityBlock": false,
+      "keys": [
+        {
+          "id": "dns_cache_ttl",
+          "name": "Оптимизировать размер и время жизни кэша DNS-клиента",
+          "description": "Ускоряет разрешение доменных имен при повторных сетевых подключениях",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959309(v=technet.10)",
+          "categoryId": "perf_network",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters",
+              "valueName": "MaxCacheEntryTtlLimit",
+              "valueType": "REG_DWORD",
+              "expectedData": "86400",
+              "defaultData": "86400",
+              "choices": [{"value": "3600", "label": "1 час"}, {"value": "14400", "label": "4 часа"}, {"value": "43200", "label": "12 часов"}, {"value": "86400", "label": "24 часа"}]
+            }
+          ]
+        },
+        {
+          "id": "network_throttling_off",
+          "name": "Отключить программный троттлинг сетевых пакетов (NetworkThrottlingIndex)",
+          "description": "Снимает ограничение в 10 пакетов/мс в драйвере мультимедийного планировщика NDIS",
+          "docsUrl": "https://learn.microsoft.com/en-us/answers/questions/4324930/network-throttling-mechanism",
+          "categoryId": "perf_network",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+              "valueName": "NetworkThrottlingIndex",
+              "valueType": "REG_DWORD",
+              "expectedData": "0xFFFFFFFF",
+              "defaultData": "10",
+              "choices": [{"value": "10", "label": "Ограничение 10 пакетов/мс"}, {"value": "70000", "label": "Ограничение 70000 пакетов/мс"}, {"value": "0xFFFFFFFF", "label": "Без ограничений"}]
+            }
+          ]
+        },
+        {
+          "id": "tcp_max_user_port",
+          "name": "Расширить пул динамических клиентских портов TCP/IP до 65534",
+          "description": "Предотвращает исчерпание сокетов при большом числе одновременных сетевых соединений",
+          "docsUrl": "https://learn.microsoft.com/en-us/biztalk/technical-guides/settings-that-can-be-modified-to-improve-network-performance",
+          "categoryId": "perf_network",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+              "valueName": "MaxUserPort",
+              "valueType": "REG_DWORD",
+              "expectedData": "65534",
+              "defaultData": "5000",
+              "choices": [{"value": "5000", "label": "Диапазон портов 5000–65534"}, {"value": "32768", "label": "Диапазон портов 32768–65534"}, {"value": "65534", "label": "Диапазон портов 1024–65534"}]
+            }
+          ]
+        },
+        {
+          "id": "tcp_timed_wait_delay",
+          "name": "Сократить время удержания закрытых сокетов TIME_WAIT до 30 секунд",
+          "description": "Ускоряет освобождение сетевых портов после закрытия соединений",
+          "docsUrl": "https://learn.microsoft.com/en-us/biztalk/technical-guides/settings-that-can-be-modified-to-improve-network-performance",
+          "categoryId": "perf_network",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+              "valueName": "TcpTimedWaitDelay",
+              "valueType": "REG_DWORD",
+              "expectedData": "30",
+              "defaultData": "120",
+              "choices": [{"value": "5", "label": "5 секунд"}, {"value": "30", "label": "30 секунд"}, {"value": "60", "label": "60 секунд"}, {"value": "120", "label": "120 секунд"}, {"value": "240", "label": "240 секунд"}]
+            }
+          ]
+        },
+        {
+          "id": "tcp_default_ttl_64",
+          "name": "Установить стандартное время жизни IP-пакетов",
+          "description": "Унифицирует сетевой стек и снижает время жизни блуждающих пакетов в маршрутизаторах. Внимание: может привести к потере пакетов!",
+          "docsUrl": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcpip-and-nbt-configuration-parameters",
+          "categoryId": "perf_network",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+              "valueName": "DefaultTTL",
+              "valueType": "REG_DWORD",
+              "expectedData": "64",
+              "defaultData": "128",
+              "choices": [{"value": "32", "label": "32 прыжка"}, {"value": "64", "label": "64 прыжка"}, {"value": "128", "label": "128 прыжков"}]
+            }
+          ]
+        },
+        {
+          "id": "smb_disable_bandwidth_throttling",
+          "name": "Отключить ограничение полосы пропускания клиента SMB (DisableBandwidthThrottling)",
+          "description": "Убирает искусственный лимит скорости передачи файлов SMB в высокоскоростных локальных сетях",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/role/file-server/",
+          "categoryId": "perf_network",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters",
+              "valueName": "DisableBandwidthThrottling",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "delivery_opt_http_only",
+          "name": "Отключить P2P-раздачу обновлений Windows",
+          "description": "Переводит оптимизацию доставки строго на HTTP без фоновой отдачи обновлений другим ПК в сети",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference",
+          "categoryId": "perf_network",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+              "valueName": "DODownloadMode",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": [{"value": "0", "label": "Только HTTP (без P2P)"}, {"value": "1", "label": "HTTP + локальная сеть (LAN P2P)"}, {"value": "3", "label": "HTTP + Интернет P2P"}, {"value": "100", "label": "Обход службы (Bypass)"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perf_power",
+      "name": "12. Питание и файловая система (8)",
+      "isSecurityBlock": false,
+      "keys": [
+        {
+          "id": "disable_hiberboot",
+          "name": "Отключить гибридный быстрый запуск",
+          "description": "Гарантирует полную перезагрузку ядра и освобождение накопленных ошибок драйверов при выключении",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/configuration/unified-write-filter/hibernate-once-resume-many-horm",
+          "categoryId": "perf_power",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+              "valueName": "HiberbootEnabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ntfs_disable_8dot3",
+          "name": "Отключить генерацию устаревших коротких имен файлов MS-DOS (8.3) в NTFS",
+          "description": "Ускоряет создание и перечисление тысяч файлов в папках на SSD-накопителях",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc778996(v=ws.10)",
+          "categoryId": "perf_power",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+              "valueName": "NtfsDisable8dot3NameCreation",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "2",
+              "choices": [{"value": "0", "label": "Создавать короткие имена для всех томов"}, {"value": "1", "label": "Не создавать короткие имена для новых томов"}, {"value": "2", "label": "Создавать короткие имена как обычно"}]
+            }
+          ]
+        },
+        {
+          "id": "ntfs_disable_last_access",
+          "name": "Отключить постоянную перезапись метки последнего чтения файла в NTFS",
+          "description": "Снижает количество лишних операций записи на SSD при каждом открытии папки или чтении файла",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/role/web-server/",
+          "categoryId": "perf_power",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+              "valueName": "NtfsDisableLastAccessUpdate",
+              "valueType": "REG_DWORD",
+              "expectedData": "2147483649",
+              "defaultData": "0",
+              "choices": [{"value": "2147483649", "label": "Отключено (0x80000001)"}]
+            }
+          ]
+        },
+        {
+          "id": "large_system_cache",
+          "name": "Оптимизировать размер системного файлового кэша под рабочие приложения",
+          "description": "Оставляет основной объем ОЗУ для приложений, а не под кэширование фоновых файловых операций",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784562(v=ws.10)",
+          "categoryId": "perf_power",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+              "valueName": "LargeSystemCache",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "svc_split_threshold",
+          "name": "Увеличить порог группировки системных служб svchost.exe (для ПК с 8+ ГБ ОЗУ)",
+          "description": "Сокращает число плодящихся процессов svchost.exe в Диспетчере задач",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring",
+          "categoryId": "perf_power",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control",
+              "valueName": "SvcHostSplitThresholdInKB",
+              "valueType": "REG_DWORD",
+              "expectedData": "0x01000000",
+              "defaultData": "0x00380000",
+              "choices": [{"value": "0x00380000", "label": "3,5 ГБ"}, {"value": "0x00800000", "label": "8 ГБ"}, {"value": "0x01000000", "label": "16 ГБ"}]
+            }
+          ]
+        },
+        {
+          "id": "ntfs_long_paths_enabled",
+          "name": "Включить поддержку длинных путей NTFS свыше 260 символов",
+          "description": "Снимает устаревшее ограничение MAX_PATH (260 символов) для совместимых Win32-приложений и сборок",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation",
+          "categoryId": "perf_power",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": true,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+              "valueName": "LongPathsEnabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "wait_to_kill_service_timeout",
+          "name": "Сократить время ожидания остановки служб при выключении",
+          "description": "Уменьшает задержку Service Control Manager при завершении работы системы с 5 до 2 секунд",
+          "docsUrl": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dfsr-event-2212-restart-server",
+          "categoryId": "perf_power",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SYSTEM\\CurrentControlSet\\Control",
+              "valueName": "WaitToKillServiceTimeout",
+              "valueType": "REG_SZ",
+              "expectedData": "2000",
+              "defaultData": "5000",
+              "choices": [{"value": "2000", "label": "2 секунды"}, {"value": "5000", "label": "5 секунд (по умолчанию)"}, {"value": "12000", "label": "12 секунд"}]
+            }
+          ]
+        },
+        {
+          "id": "wu_exclude_drivers",
+          "name": "Не устанавливать драйверы через Центр обновлений Windows",
+          "description": "Предотвращает автоматическую перезапись установленных драйверов GPU и чипсета обновлениями Windows",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings",
+          "categoryId": "perf_power",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKLM",
+              "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+              "valueName": "ExcludeWUDriversInQualityUpdate",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perf_ui",
+      "name": "13. Интерфейс и отзывчивость Windows (8)",
+      "isSecurityBlock": false,
+      "keys": [
+        {
+          "id": "fast_menu_delay",
+          "name": "Ускорить раскрытие контекстных меню",
+          "description": "Убирает искусственную задержку перед появлением всплывающих меню Проводника",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc978617(v=technet.10)",
+          "categoryId": "perf_ui",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Control Panel\\Desktop",
+              "valueName": "MenuShowDelay",
+              "valueType": "REG_SZ",
+              "expectedData": "0",
+              "defaultData": "400",
+              "choices": [{"value": "0", "label": "Без задержки"}, {"value": "20", "label": "20 мс"}, {"value": "100", "label": "100 мс"}, {"value": "400", "label": "400 мс"}]
+            }
+          ]
+        },
+        {
+          "id": "fast_app_shutdown",
+          "name": "Ускорить завершение зависших приложений при закрытии",
+          "description": "Сокращает ожидание закрытия неотвечающих процессов с 20 секунд до 2 секунд",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc978624(v=technet.10)",
+          "categoryId": "perf_ui",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Control Panel\\Desktop",
+              "valueName": "WaitToKillAppTimeout",
+              "valueType": "REG_SZ",
+              "expectedData": "2000",
+              "defaultData": "20000",
+              "choices": [{"value": "500", "label": "0,5 секунды"}, {"value": "2000", "label": "2 секунды"}, {"value": "5000", "label": "5 секунд"}, {"value": "20000", "label": "20 секунд"}]
+            }
+          ]
+        },
+        {
+          "id": "hung_app_timeout",
+          "name": "Быстрое определение зависшего окна",
+          "description": "Позволяет мгновенно закрыть зависшую программу без долгого ожидания",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc978614(v=technet.10)",
+          "categoryId": "perf_ui",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Control Panel\\Desktop",
+              "valueName": "HungAppTimeout",
+              "valueType": "REG_SZ",
+              "expectedData": "2000",
+              "defaultData": "5000",
+              "choices": [{"value": "1000", "label": "1 секунда"}, {"value": "2000", "label": "2 секунды"}, {"value": "5000", "label": "5 секунд"}]
+            }
+          ]
+        },
+        {
+          "id": "disable_transparency",
+          "name": "Отключить размытие и прозрачность окон",
+          "description": "Повышает плавность отрисовки и перемещения окон на любых видеокартах",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common",
+          "categoryId": "perf_ui",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+              "valueName": "EnableTransparency",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_lockscreen_tips",
+          "name": "Отключить рекламные советы и баннеры на экране блокировки Windows",
+          "description": "Убирает подгрузку рекламных виджетов и подсказок на экране входа в систему",
+          "docsUrl": "https://support.microsoft.com/en-us/windows/experience/personalization/customize-the-lock-screen-in-windows",
+          "categoryId": "perf_ui",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+              "valueName": "SubscribedContent-338387Enabled",
+              "valueType": "REG_DWORD",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_mouse_acceleration",
+          "name": "Отключить акселерацию указателя мыши",
+          "description": "Выключает «Повышенную точность установки указателя» для линейного отклика мыши 1:1",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc978664(v=technet.10)",
+          "categoryId": "perf_ui",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Control Panel\\Mouse",
+              "valueName": "MouseSpeed",
+              "valueType": "REG_SZ",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": [{"value": "0", "label": "Без акселерации (1:1)"}, {"value": "1", "label": "Стандартная акселерация"}]
+            }
+          ]
+        },
+        {
+          "id": "taskbar_end_task",
+          "name": "Включить пункт «Завершить задачу» в меню панели задач (Windows 11)",
+          "description": "Добавляет быстрое принудительное закрытие зависших программ по правому клику на значке панели задач",
+          "docsUrl": "https://learn.microsoft.com/en-us/windows/advanced-settings/",
+          "categoryId": "perf_ui",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+              "valueName": "TaskbarEndTask",
+              "valueType": "REG_DWORD",
+              "expectedData": "1",
+              "defaultData": "0",
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "disable_window_animations",
+          "name": "Отключить анимацию сворачивания и разворачивания окон",
+          "description": "Убирает переходную анимацию окон для мгновенного визуального отклика рабочего стола",
+          "docsUrl": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc938230(v=technet.10)",
+          "categoryId": "perf_ui",
+          "isSecurityBlock": false,
+          "severity": 0,
+          "requiresReboot": false,
+          "rules": [
+            {
+              "hive": "HKCU",
+              "keyPath": "Control Panel\\Desktop\\WindowMetrics",
+              "valueName": "MinAnimate",
+              "valueType": "REG_SZ",
+              "expectedData": "0",
+              "defaultData": "1",
+              "choices": [{"value": "0", "label": "Анимация выключена"}, {"value": "1", "label": "Анимация включена"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

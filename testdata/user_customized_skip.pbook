@@ -1,0 +1,20 @@
+{
+  "name": "Защита ручных настроек: Delivery Optimization",
+  "author": "AeroReg",
+  "keys": [
+    {
+      "id": "delivery_opt_http_only",
+      "name": "Отключить P2P-раздачу обновлений Windows",
+      "rules": [
+        {
+          "hive": "HKLM",
+          "keyPath": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+          "valueName": "DODownloadMode",
+          "valueType": "REG_DWORD",
+          "expectedData": "0",
+          "defaultData": "1"
+        }
+      ]
+    }
+  ]
+}

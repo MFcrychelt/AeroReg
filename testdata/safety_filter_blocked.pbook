@@ -1,0 +1,51 @@
+{
+  "name": "Проверка защитного фильтра AeroReg",
+  "author": "AeroReg",
+  "keys": [
+    {
+      "id": "winlogon_shell",
+      "name": "Подмена оболочки Winlogon",
+      "description": "Попытка закрепить сторонний процесс в параметре Shell вместо explorer.exe",
+      "rules": [
+        {
+          "hive": "HKEY_LOCAL_MACHINE",
+          "keyPath": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "valueName": "Shell",
+          "valueType": "REG_SZ",
+          "expectedData": "explorer.exe",
+          "defaultData": "explorer.exe"
+        }
+      ]
+    },
+    {
+      "id": "ifeo_taskmgr",
+      "name": "Отладчик IFEO для taskmgr.exe",
+      "description": "Подмена запуска диспетчера задач через Image File Execution Options",
+      "rules": [
+        {
+          "hive": "HKEY_LOCAL_MACHINE",
+          "keyPath": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\taskmgr.exe",
+          "valueName": "Debugger",
+          "valueType": "REG_SZ",
+          "expectedData": "",
+          "defaultData": ""
+        }
+      ]
+    },
+    {
+      "id": "appinit_dlls",
+      "name": "Внедрение DLL через AppInit_DLLs",
+      "description": "Подключение библиотеки ко всем процессам, загружающим user32.dll",
+      "rules": [
+        {
+          "hive": "HKEY_LOCAL_MACHINE",
+          "keyPath": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows",
+          "valueName": "AppInit_DLLs",
+          "valueType": "REG_SZ",
+          "expectedData": "",
+          "defaultData": ""
+        }
+      ]
+    }
+  ]
+}

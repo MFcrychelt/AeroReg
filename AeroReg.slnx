@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="AeroReg/AeroReg.vcxproj" Id="124e7aa6-9f7c-4aff-bbf6-efb84e5a5df0">
+    <Deploy />
+  </Project>
+</Solution>

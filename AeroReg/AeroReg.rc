@@ -1,0 +1,3 @@
+// Иконка приложения AeroReg: встраивается в exe как ресурс RT_GROUP_ICON.
+// ID = 1 — оболочка Windows берёт первую группу иконок как иконку файла.
+1 ICON "Assets/AeroReg.ico"

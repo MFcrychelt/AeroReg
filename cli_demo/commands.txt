@@ -1,0 +1,27 @@
+# без прав администратора (ожидается код 2):
+.\AeroReg.exe --audit
+echo "Код возврата: $LASTEXITCODE"
+
+# от имени Администратора аудит и HTML-отчёт (код 0):
+.\AeroReg.exe --audit
+echo "Код возврата: $LASTEXITCODE"
+start .\audit_report.html
+
+# применение рабочего профиля (код 0):
+.\AeroReg.exe --apply .\profile.pbook
+echo "Код возврата: $LASTEXITCODE"
+
+# (опционально) с принудительной перезаписью ручных настроек:
+.\AeroReg.exe --apply .\profile.pbook --override-custom
+echo "Код возврата: $LASTEXITCODE"
+
+# некорректный профиль (ожидается код 3):
+.\AeroReg.exe --apply .\bad_profile.pbook
+echo "Код возврата: $LASTEXITCODE"
+
+# точечный и полный откат (код 0):
+.\AeroReg.exe --rollback fast_menu_delay
+echo "Код возврата: $LASTEXITCODE"
+
+.\AeroReg.exe --rollback all
+echo "Код возврата: $LASTEXITCODE"

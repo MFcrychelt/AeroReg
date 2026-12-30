@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  Пакетный манифест AeroReg (single-project MSIX).
+
+  Publisher должен совпадать с субъектом сертификата подписи:
+    * локальная сборка/сайдлоад — CN=AeroReg Dev (self-signed, см. tools/make-dev-cert.ps1);
+    * Store — CN из Partner Center (App identity -> Publisher).
+  При смене подписи обнови Identity Publisher, иначе установка упадёт
+  с ошибкой сертификата (0x800B0109 / publisher mismatch).
+
+  allowElevation — restricted capability: разрешает пакету повышение прав.
+  Сам UAC-запрос берётся из app.manifest (requestedExecutionLevel=requireAdministrator,
+  генерируется линкером из UACExecutionLevel). Без allowElevation Store-пакет
+  не сможет писать в HKLM и управлять службами.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="AeroReg"
+    Publisher="CN=AeroReg Dev"
+    Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>AeroReg</DisplayName>
+    <PublisherDisplayName>AeroReg</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="x-generate" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App"
+      Executable="$targetnametoken$.exe"
+      EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="AeroReg"
+        Description="Аудит и управление параметрами реестра Windows"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="allowElevation" />
+  </Capabilities>
+</Package>

@@ -1,0 +1,20 @@
+{
+  "name": "Базовая защита Windows",
+  "author": "AeroReg",
+  "keys": [
+    {
+      "id": "vendor_tweak",
+      "name": "Сторонняя настройка поставщика",
+      "rules": [
+        {
+          "hive": "HKLM",
+          "keyPath": "",
+          "valueName": "UseLogonCredential",
+          "valueType": "REG_DWORD",
+          "expectedData": "0",
+          "defaultData": "1"
+        }
+      ]
+    }
+  ]
+}

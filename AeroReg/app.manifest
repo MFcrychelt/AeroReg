@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+
+  <!--
+    Манифест приложения AeroReg (распакованный запуск, Windows 10/11 x64).
+
+    Элементы requestedExecutionLevel и assemblyIdentity НЕ заданы здесь намеренно:
+    их генерирует линковщик Visual Studio из свойства UACExecutionLevel=RequireAdministrator
+    (см. AeroReg.vcxproj). Дублирование их в этом файле приводило бы к конфликту при
+    объединении манифестов утилитой mt.exe.
+
+    Этот файл добавляется через Manifest/AdditionalManifestFiles и несёт те части,
+    которые линковщик сам не формирует: библиотеку Common-Controls v6.0,
+    настройки DPI/длинных путей и декларацию совместимости с Windows 10/11.
+  -->
+
+  <!-- 1. Подключение библиотеки визуальных контролов Microsoft.Windows.Common-Controls v6.0 -->
+  <!-- Обязательно для современной отрисовки WC_TREEVIEWW, WC_LISTVIEWW и работы SetWindowSubclass -->
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity
+          type="win32"
+          name="Microsoft.Windows.Common-Controls"
+          version="6.0.0.0"
+          processorArchitecture="amd64"
+          publicKeyToken="6595b64144ccf1df"
+          language="*" />
+    </dependentAssembly>
+  </dependency>
+
+  <!-- 2. Настройки оконной подсистемы и файловых путей Windows 10/11 -->
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <!-- Поддержка Per-Monitor DPI v2 (четкий рендеринг при масштабировании 125%-200% и смене монитора) -->
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+      <!-- Снятие классического ограничения MAX_PATH (260 символов) для файловых операций -->
+      <longPathAware xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">true</longPathAware>
+    </windowsSettings>
+  </application>
+
+  <!-- 3. Декларация совместимости с ядром Windows 10 и Windows 11 (снимает эмуляцию старых ОС) -->
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10 и Windows 11 -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+    </application>
+  </compatibility>
+
+</assembly>
